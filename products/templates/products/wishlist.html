@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Wishlist - Sana Shopping Store</title>
+</head>
+<body>
+
+    <h1>❤️ My Wishlist</h1>
+
+    {% for item in wishlist_items %}
+
+        <div>
+            {% if item.product.image %}
+                <img src="{{ item.product.image.url }}"
+                     alt="{{ item.product.Product_name }}"
+                     width="150">
+            {% endif %}
+
+            <h2>{{ item.product.Product_name }}</h2>
+
+            <p>Price: ₹{{ item.product.price }}</p>
+
+            <p>Category: {{ item.product.category }}</p>
+
+            <p>Added: {{ item.added_at }}</p>
+            <form action="{% url 'wishlist_add_to_cart' item.product.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit">🛒 Add to Cart</button>
+            </form>
+
+            <form action="{% url 'remove_from_wishlist' item.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit">Remove from Wishlist</button>
+            </form>
+        </div>
+
+        <hr>
+
+    {% empty %}
+
+        <h2>Your wishlist is empty!</h2>
+
+    {% endfor %}
+
+    <a href="{% url 'product_list' %}">
+        Continue Shopping
+    </a>
+
+</body>
+</html>

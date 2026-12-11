@@ -1,0 +1,69 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Shopping Cart</title>
+    <link rel="stylesheet" href="{% static 'products/style.css' %}">
+</head>
+<body>
+
+<h1>My Shopping Cart</h1>
+
+<div class="product-container">
+
+    {% for item in cart_items %}
+
+    <div class="product-card">
+
+        {% if item.product.image %}
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+        {% endif %}
+
+        <h2>{{ item.product.name }}</h2>
+
+        <p>Price: ₹{{ item.product.price }}</p>
+
+        <p>Quantity: {{ item.quantity }}</p>
+
+        <p>Total: ₹{{ item.total }}</p>
+
+        <form action="{% url 'update_cart' item.product.id %}" method="POST">
+            {% csrf_token %}
+
+            <button type="submit" name="action" value="increase">
+                +
+            </button>
+
+            <button type="submit" name="action" value="decrease">
+                -
+            </button>
+
+            <button type="submit" name="action" value="remove">
+                Remove
+            </button>
+
+        </form>
+
+    </div>
+
+    {% empty %}
+
+    <h2>Your cart is empty!</h2>
+
+    {% endfor %}
+
+</div>
+
+<h2>Grand Total: ₹{{ grand_total }}</h2>
+<a href="{% url 'checkout' %}">
+    <button type="button">Proceed to Checkout</button>
+</a>
+
+<a href="{% url 'product_list' %}">
+    <button type="button">Continue Shopping</button>
+</a>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Orders</title>
+</head>
+<body>
+
+    <h1>My Orders</h1>
+
+    {% for order in orders %}
+
+        <div>
+            <h3>Order ID: {{ order.id }}</h3>
+
+            <p>Total Amount: ₹{{ order.total_amount }}</p>
+
+            <p>Status: {{ order.status }}</p>
+
+            <p>Order Date: {{ order.created_at }}</p>
+
+            <a href="{% url 'order_detail' order.id %}">
+                View Details
+            </a>
+        </div>
+
+        <hr>
+
+    {% empty %}
+
+        <h3>No orders found!</h3>
+
+    {% endfor %}
+
+    <a href="{% url 'product_list' %}">
+        Continue Shopping
+    </a>
+
+</body>
+</html>

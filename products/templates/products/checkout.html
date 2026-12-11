@@ -1,0 +1,33 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Checkout</title>
+</head>
+<body>
+
+<h1>Customer Checkout</h1>
+
+<h3>Grand Total: ₹{{ grand_total }}</h3>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <label>Customer Name:</label>
+    <input type="text" name="customer_name" required>
+    <br><br>
+
+    <label>Email:</label>
+    <input type="email" name="email" required>
+    <br><br>
+
+    <label>Address:</label>
+    <textarea name="address" required></textarea>
+    <br><br>
+
+    <button type="submit">Place Order</button>
+
+</form>
+
+</body>
+</html>

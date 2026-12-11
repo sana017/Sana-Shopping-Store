@@ -1,0 +1,86 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order Details</title>
+    <link rel="stylesheet" href="{% static 'products/style.css' %}">
+    <style>
+    .tracking {
+        display: flex;
+        justify-content: space-between;
+        margin: 30px 0;
+        text-align: center;
+    }
+
+    .step {
+        flex: 1;
+        padding: 10px;
+        border-bottom: 5px solid lightgray;
+        color: gray;
+    }
+
+    .active {
+        border-bottom: 5px solid green;
+        color: green;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+    <h1>Order Details</h1>
+
+    <h3>Order ID: {{ order.id }}</h3>
+    <p>Customer: {{ order.customer_name }}</p>
+    <p>Email: {{ order.email }}</p>
+    <p>Address: {{ order.address }}</p>
+
+    <h2>Order Tracking</h2>
+
+    <h3>Current Status: {{ order.status }}</h3>
+
+    {% if order.status == 'Cancelled' %}
+
+        <h3>❌ Your order has been cancelled.</h3>
+
+    {% else %}
+
+    <div class="tracking">
+
+        <div class="step active">
+            Order Placed
+        </div>
+
+        <div class="step {% if order.status == 'Processing' or order.status == 'Shipped' or order.status == 'Delivered' %}active{% endif %}">
+            Processing
+        </div>
+
+        <div class="step {% if order.status == 'Shipped' or order.status == 'Delivered' %}active{% endif %}">
+            Shipped
+        </div>
+
+        <div class="step {% if order.status == 'Delivered' %}active{% endif %}">
+            Delivered
+        </div>
+
+    </div>
+
+    {% endif %}
+   
+
+    <h2>Ordered Products</h2>
+
+    {% for item in order.items.all %}
+        <p>Product: {{ item.product.Product_name }}</p>
+        <p>Quantity: {{ item.quantity }}</p>
+        <p>Price: ₹{{ item.price }}</p>
+        <hr>
+    {% endfor %}
+
+    <h3>Total Amount: ₹{{ order.total_amount }}</h3>
+
+    <a href="{% url 'my_orders' %}">Back to My Orders</a>
+
+</body>
+</html>

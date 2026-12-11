@@ -1,0 +1,178 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Online Shopping</title>
+    <link rel="stylesheet" href="{% static 'products/style.css' %}">
+</head>
+<body>
+
+<header class="navbar">
+    <h1>Sana Shopping Store</h1>
+
+    <form method="GET">
+        <input type="text"
+               name="search"
+               placeholder="Search products..."
+               value="{{ search|default:'' }}">
+
+        <select name="category">
+            <option value="">All Categories</option>
+            {% for category in categories %}
+                <option value="{{ category }}"
+                    {% if selected_category == category %}selected{% endif %}>
+                    {{ category }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="sort">
+            <option value="">Default Sorting</option>
+            <option value="low" {% if sort == 'low' %}selected{% endif %}>Price: Low to High</option>
+            <option value="high" {% if sort == 'high' %}selected{% endif %}>Price: High to Low</option>
+            <option value="az" {% if sort == 'az' %}selected{% endif %}>Name: A to Z</option>
+            <option value="za" {% if sort == 'za' %}selected{% endif %}>Name: Z to A</option>
+        </select>
+
+        <button type="submit">Search & Filter</button>
+        <a href="{% url 'product_list' %}">
+            <button type="button">Clear</button>
+        </a>
+    </form>
+
+    <div class="nav-links">
+        {% if user.is_authenticated %}
+            <span>Welcome, {{ user.username }}</span>
+            <a href="{% url 'my_orders' %}">My Orders</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'register' %}">Register</a>
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+
+        <a href="{% url 'view_cart' %}">View Cart</a>
+    </div>
+</header>
+
+<div class="product-container">
+
+    {% for product in products %}
+
+    <div class="product-card">
+
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.Product_name }}">
+        {% endif %}
+
+        <h2>{{ product.Product_name }}</h2>
+        <p class="price">₹{{ product.price }}</p>
+        <p>Category: {{ product.category }}</p>
+        <p>{{ product.description }}</p>
+
+        <a href="{% url 'view_reviews' product.id %}">
+            <button type="button">⭐ View Reviews</button>
+        </a>
+
+        <div class="quantity-controls">
+            <form action="{% url 'update_cart' product.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" name="action" value="decrease">−</button>
+            </form>
+
+            <span>{{ product.cart_quantity }}</span>
+
+            <form action="{% url 'update_cart' product.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" name="action" value="increase">+</button>
+            </form>
+        </div>
+
+        <form action="{% url 'add_to_cart' product.id %}" method="POST">
+            {% csrf_token %}
+            <button type="submit" class="add-button">Add to Cart</button>
+        </form>
+
+        <hr>
+
+        <!-- Write a Review -->
+
+        <h3>⭐ Write a Review</h3>
+
+        {% if user.is_authenticated %}
+            <form action="{% url 'add_review' product.id %}" method="POST">
+                {% csrf_token %}
+
+                <label>Rating:</label>
+
+                <select name="rating" required>
+                    <option value="">Select Rating</option>
+                    <option value="1">⭐ 1 Star</option>
+                    <option value="2">⭐⭐ 2 Stars</option>
+                    <option value="3">⭐⭐⭐ 3 Stars</option>
+                    <option value="4">⭐⭐⭐⭐ 4 Stars</option>
+                    <option value="5">⭐⭐⭐⭐⭐ 5 Stars</option>
+                </select>
+
+                <br><br>
+
+                <textarea name="comment"
+                          placeholder="Write your review..."
+                          required></textarea>
+
+                <br><br>
+
+                <button type="submit">Submit Review</button>
+            </form>
+        {% else %}
+            <p>
+                <a href="{% url 'login' %}">Login</a> to write a review.
+            </p>
+        {% endif %}
+
+        <!-- Wishlist -->
+
+        {% if user.is_authenticated %}
+            <form action="{% url 'add_to_wishlist' product.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit">❤️ Add to Wishlist</button>
+            </form>
+        {% else %}
+            <p>
+                <a href="{% url 'login' %}">Login</a> to add to Wishlist.
+            </p>
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+        <h2>No products available!</h2>
+    {% endfor %}
+
+</div>
+
+<!-- Pagination -->
+
+<div class="pagination">
+
+    {% if page_obj.has_previous %}
+        <a href="?search={{ search|default:'' }}&category={{ selected_category|default:'' }}&sort={{ sort|default:'' }}&page=1">First</a>
+
+        <a href="?search={{ search|default:'' }}&category={{ selected_category|default:'' }}&sort={{ sort|default:'' }}&page={{ page_obj.previous_page_number }}">Previous</a>
+    {% endif %}
+
+    <span>
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <a href="?search={{ search|default:'' }}&category={{ selected_category|default:'' }}&sort={{ sort|default:'' }}&page={{ page_obj.next_page_number }}">Next</a>
+
+        <a href="?search={{ search|default:'' }}&category={{ selected_category|default:'' }}&sort={{ sort|default:'' }}&page={{ page_obj.paginator.num_pages }}">Last</a>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

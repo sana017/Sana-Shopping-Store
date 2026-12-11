@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Reviews - Sana Shopping Store</title>
+</head>
+<body>
+
+    <h1>Customer Reviews</h1>
+
+    <h2>{{ product.Product_name }}</h2>
+
+    {% if product.image %}
+        <img src="{{ product.image.url }}"
+             alt="{{ product.Product_name }}"
+             width="200">
+    {% endif %}
+
+    <p>Price: ₹{{ product.price }}</p>
+
+    <hr>
+
+    <h2>All Reviews</h2>
+
+    {% for review in reviews %}
+
+        <div>
+            <h3>{{ review.user.username }}</h3>
+
+            <p>Rating: {{ review.rating }} ⭐</p>
+
+            <p>{{ review.comment }}</p>
+
+            <small>{{ review.created_at }}</small>
+        </div>
+
+        <hr>
+
+    {% empty %}
+
+        <p>No reviews yet for this product.</p>
+
+    {% endfor %}
+
+    <br>
+
+    <a href="{% url 'product_list' %}">
+        Back to Shopping
+    </a>
+
+</body>
+</html>
